@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FuncGEC · 项目看板</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">FuncGEC <span>/ 项目看板</span></a>
+      <nav aria-label="主导航">
+        <a href="#route">路线</a>
+        <a href="#results">已有结果</a>
+        <a href="#rewards">奖励路线</a>
+        <a href="#gates">通过标准</a>
+        <a href="#decisions">待决定</a>
+        <a href="#resources">资源</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="intro">
+      <h1>让模型用工具调用改错，而不是重写整句</h1>
+      <p class="lead">
+        中文语法纠错。基座 Qwen3-8B。模型只输出 JSON 工具调用，由本地执行器在原句上做局部编辑。
+        编辑区间互不重叠、执行结果确定，所以语料级的 ChERRANT 计数可以拆到每一次修改上。
+      </p>
+      <dl class="status-strip">
+        <div><dt>目标会议</dt><dd>ACL 2027</dd></div>
+        <div><dt>现主模型</dt><dd>B3 step 2400</dd></div>
+        <div><dt>NaCGEC F0.5</dt><dd>49.42</dd></div>
+        <div><dt>CSCD 官方句级 F1</dt><dd>65.951</dd></div>
+        <div><dt>状态</dt><dd>接入阶段，第一张任务只做盘点</dd></div>
+      </dl>
+    </section>
+
+    <section id="route" class="section">
+      <div class="section-head">
+        <h2>端到端路线</h2>
+        <span class="note">每一环回答一个问题，并产出下一环要用的东西。</span>
+      </div>
+      <div class="legend" aria-label="图例">
+        <span class="chip chip-done">已完成</span>
+        <span class="chip chip-doing">进行中</span>
+        <span class="chip chip-next">下一步</span>
+        <span class="chip chip-later">未开始</span>
+      </div>
+      <ol class="route">
+        <li class="stage done">
+          <div class="stage-top"><span class="stage-no">1</span><span class="chip chip-done">已完成</span></div>
+          <h3>定下纠错协议</h3>
+          <p class="q">模型应该输出什么，才能既不过度纠正、又能逐次计分？</p>
+          <ul>
+            <li>四个工具：<code>keep</code>、<code>replace_text</code>、<code>insert_after</code>、<code>delete_text</code>。</li>
+            <li><code>old</code> 与 <code>anchor</code> 必须从原句原样抄出，不写字符下标。</li>
+            <li>无错句有一等公民的 <code>keep</code>。</li>
+          </ul>
+          <p class="out">产出：一套可执行、可分解计数的编辑协议。</p>
+        </li>
+        <li class="stage done">
+          <div class="stage-top"><span class="stage-no">2</span><span class="chip chip-done">已完成</span></div>
+          <h3>搭好数据与训练管线</h3>
+          <p class="q">数据怎么混、SFT 怎么训、RL 怎起点？</p>
+          <ul>
+            <li>大规模 SFT 数据 656,157 条，无错句占 22.1%。</li>
+            <li>RL 数据 19,200 条，分拼写、语法、干净句三类。</li>
+            <li>SFT 全量关思考 2.0 epoch，step 41008，是所有 RL 的起点。</li>
+          </ul>
+          <p class="out">产出：SFT 主模型、RL 数据、verl 训练入口。</p>
+        </li>
+        <li class="stage done">
+          <div class="stage-top"><span class="stage-no">3</span><span class="chip chip-done">已完成</span></div>
+          <h3>跑通奖励路线</h3>
+          <p class="q">把语料级指标变成每次修改的奖励，能不能换来召回？</p>
+          <ul>
+            <li>字符软 F1、EARM 句级分、B3 到 B6、CAPO E1 到 E6。</li>
+            <li>B3 把召回换成了精确率，是现主模型。</li>
+            <li>CAPO E3 在 F0.5 和 CSCD 上是最均衡的短板组合。</li>
+          </ul>
+          <p class="out">产出：现主模型 B3，以及一份各路线的对照表。</p>
+        </li>
+        <li class="stage doing">
+          <div class="stage-top"><span class="stage-no">4</span><span class="chip chip-doing">进行中</span></div>
+          <h3>接入协作仓库</h3>
+          <p class="q">服务器上的实验怎么交给可复现的流程？</p>
+          <ul>
+            <li><strong>当前：盘点。</strong>核对本地目录与项目现状是否一致，只读，不跑实验。</li>
+            <li>之后由用户决定下一张卡：补召回，或把方法稿定稿。</li>
+          </ul>
+          <p class="out">产出：盘点报告、更新后的项目现状。</p>
+        </li>
+        <li class="stage later">
+          <div class="stage-top"><span class="stage-no">5</span><span class="chip chip-later">未开始</span></div>
+          <h3>两条线同时保住</h3>
+          <p class="q">NaCGEC 的 F0.5 和 CSCD 的句级 F1 能不能同时过线？</p>
+          <ul>
+            <li>现主模型两条都过，但召回只有 34.94。</li>
+            <li>SFT 召回 42.84，两条都没过。</li>
+            <li>这是方法稿里仍是"待验证"的那条假设。</li>
+          </ul>
+          <p class="out">产出：一个同时过线的检查点，或者一份为什么做不到的分析。</p>
+        </li>
+        <li class="stage later">
+          <div class="stage-top"><span class="stage-no">6</span><span class="chip chip-later">未开始</span></div>
+          <h3>成稿</h3>
+          <p class="q">方法、对照、消融怎么讲清楚？</p>
+          <ul>
+            <li>外部对照 CSRP：NaCGEC F0.5 50.99，CSCD F1 59.61。</li>
+            <li>消融：奖励形式、字段学分、阈值固定与否。</li>
+          </ul>
+          <p class="out">产出：ACL 2027 投稿。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="results" class="section">
+      <div class="section-head">
+        <h2>已有结果</h2>
+        <span class="note">五套指标不混放：下表只放温度 0 的检查点。</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>角色</th><th>检查点</th><th>NaCGEC P</th><th>R</th><th>F0.5</th><th>CSCD P</th><th>R</th><th>F1</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>基座 Qwen3-8B</td><td>未训练</td><td>8.52</td><td>7.13</td><td>8.20</td><td>31.804</td><td>26.183</td><td>28.721</td></tr>
+            <tr><td>SFT 主模型</td><td>全量关思考，2.0 epoch，step 41008</td><td>47.35</td><td><strong>42.84</strong></td><td>46.37</td><td>65.203</td><td>66.392</td><td>65.792</td></tr>
+            <tr><td>现主模型</td><td>B3 step 2400</td><td><strong>55.13</strong></td><td>34.94</td><td><strong>49.42</strong></td><td><strong>69.557</strong></td><td>62.701</td><td><strong>65.951</strong></td></tr>
+            <tr><td>外部对照 CSRP</td><td>Qwen3-4B，Seq2Seq</td><td>—</td><td>35.60</td><td>50.99</td><td>—</td><td>—</td><td>59.61</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">ChERRANT 的数是 0 到 1，这里乘 100 并保留两位。CSCD 官方 JSON 本身是百分数，按原文抄。金标挑选（8 选 1、16 选 1）是温度 1.0 上的上界，不放在这张表里。</p>
+      <div class="cards">
+        <article class="card">
+          <h3>精确率换召回</h3>
+          <p>B3 把精确率从 47.35 提到 55.13，代价是召回从 42.84 掉到 34.94。两条线只有它同时过了。</p>
+        </article>
+        <article class="card">
+          <h3>采样里没有的修改，挑不出来</h3>
+          <p>B3 第 2400 步在温度 1.0 上做 16 选 1，召回只有 41.54，仍低于 SFT 的 42.84。16 条里每句平均只有 1.63 种不同预测。</p>
+        </article>
+        <article class="card">
+          <h3>覆盖有天花板</h3>
+          <p>同一批语法数据从 1.0 训到 3.0 epoch，有错句改对几乎不动，涨跌都在误报。再加 epoch 过不去。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="rewards" class="section">
+      <div class="section-head">
+        <h2>奖励路线对照</h2>
+        <span class="note">每条路线只留一个综合最好的检查点，按短板最长选取。</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>路线</th><th>奖励是什么</th><th>NaCGEC F0.5</th><th>召回</th><th>CSCD F1</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>B3（现主模型）</td><td>拼写 0/1，其余读 EARM 句级分</td><td>49.42</td><td>34.94</td><td>65.951</td></tr>
+            <tr><td>B4</td><td>语法用不压分的软 F1</td><td>49.04</td><td>39.67</td><td>64.58</td></tr>
+            <tr><td>B5</td><td>调用集软 F0.5，按 Shapley 分到每条调用</td><td>49.93</td><td>38.01</td><td>64.475</td></tr>
+            <tr><td>B6</td><td>EARM 打得对的留 EARM，打反的用 F2</td><td>50.48</td><td>36.42</td><td>64.672</td></tr>
+            <tr><td>CAPO E1</td><td>只有原子编辑奖励</td><td>49.58</td><td>35.79</td><td>63.831</td></tr>
+            <tr><td>CAPO E2</td><td>加字段学分</td><td>50.53</td><td>38.25</td><td>65.18</td></tr>
+            <tr><td>CAPO E3</td><td>丢掉零方差组</td><td>50.17</td><td>38.99</td><td>65.443</td></tr>
+            <tr><td>CAPO E4</td><td>第一个工具名 token 提温</td><td>49.86</td><td><strong>39.21</strong></td><td>64.706</td></tr>
+            <tr><td>CAPO E6</td><td>与 E3 相同，但阈值固定</td><td>49.96</td><td>38.39</td><td>64.597</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">CAPO 的核心是把语料级 Fβ 线性化成每条原子编辑的"对了减阈值"，阈值由训练过程自己的 TP / FP / FN 算出，不是手调的效率项。E5 的强制分叉失败（回答长度顶满 512，评测输出重复到 4096 token），不在表里。</p>
+    </section>
+
+    <section id="gates" class="section">
+      <div class="section-head">
+        <h2>通过标准</h2>
+        <span class="note">达到这些数字才替换主模型。</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>标准</th><th>要求</th><th>现主模型</th><th>是否达到</th></tr></thead>
+          <tbody>
+            <tr><td>NaCGEC F0.5</td><td>高于 49.42</td><td>49.42</td><td>持平，未超过</td></tr>
+            <tr><td>CSCD 官方句级 F1</td><td>高于 65.951</td><td>65.951</td><td>持平，未超过</td></tr>
+            <tr><td>两条同时</td><td>同一个温度 0 检查点同时满足</td><td>—</td><td>待验证</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">只过一条不换。金标挑选的数字不算，因为它不是温度 0 的模型。</p>
+    </section>
+
+    <section id="decisions" class="section">
+      <div class="section-head">
+        <h2>待决定</h2>
+        <span class="note">更新于 2026-12-16</span>
+      </div>
+      <ol class="decisions">
+        <li><strong>下一张卡做什么。</strong>补召回，还是先把方法稿定稿。召回停在 39 左右，SFT 的 42.84 是单次采样最高。</li>
+        <li><strong>两条线能不能同时保住。</strong>这是方法稿里仍是"待验证"的那条假设，需要一个同时过线的检查点，或者一份为什么做不到的分析。</li>
+        <li><strong>E4 的方向要不要继续。</strong>它拿到所有 CAPO 里最高的召回 39.21，代价是 CSCD 只有 64.183。</li>
+      </ol>
+      <h3 class="sub">已经确定的事项</h3>
+      <ul class="plain">
+        <li>模型只输出 JSON 工具调用，不重写整句。四个工具，<code>keep</code> 不能与其他调用混写。</li>
+        <li>除路线 1 外，RL 都从全量 SFT 第 41008 步起。</li>
+        <li>结果文件一旦写好就不覆盖，新运行用新标签。</li>
+        <li>已结束的路线不重跑。</li>
+        <li>奖励公式以脚本为准，项目汇报里有三处与代码不一致，已在设计决策 D1 记录。</li>
+      </ul>
+    </section>
+
+    <section id="resources" class="section">
+      <div class="section-head">
+        <h2>资源与边界</h2>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <h3>硬件</h3>
+          <p>B 端服务器 4 × A800 80GB，机器共用，默认最多用 3 张，留 1 张给其他人。</p>
+        </article>
+        <article class="card">
+          <h3>数据</h3>
+          <p>大规模 SFT 656,157 条；RL 19,200 条；两个测试集 5,869 句和 5,000 句。</p>
+        </article>
+        <article class="card">
+          <h3>不公开的东西</h3>
+          <p>模型权重、FSDP 优化器状态、原始训练集与测试集明文、主机名与内网地址、令牌，都不进公开页面。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>文档入口</h2>
+      <p class="links">
+        <a href="https://github.com/GitHubSummoner/FuncGEC" target="_blank" rel="noopener">协作仓库（私有，需权限）</a>
+        <a href="https://github.com/GitHubSummoner/FuncGEC/blob/main/specs/project_state.md" target="_blank" rel="noopener">项目现状</a>
+        <a href="https://github.com/GitHubSummoner/FuncGEC/blob/main/protocols/P0-01-inventory.md" target="_blank" rel="noopener">第一张任务协议</a>
+        <a href="https://github.com/GitHubSummoner/FuncGEC/blob/main/board/design-notes.md" target="_blank" rel="noopener">设计决策与已知坑</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>本页是状态快照，更新于 2026-12-16。协议、报告和讨论都在协作仓库里。</p>
+  </footer>
+</body>
+</html>
