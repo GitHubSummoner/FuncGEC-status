@@ -35,7 +35,7 @@
         <div><dt>现主模型</dt><dd>B3 step 2400</dd></div>
         <div><dt>NaCGEC F0.5</dt><dd>49.42</dd></div>
         <div><dt>CSCD 官方句级 F1</dt><dd>65.951</dd></div>
-        <div><dt>状态</dt><dd>接入阶段，第一张任务只做盘点</dd></div>
+        <div><dt>状态</dt><dd>接入完成，项目评审中</dd></div>
       </dl>
     </section>
 
@@ -84,18 +84,28 @@
           </ul>
           <p class="out">产出：现主模型 B3，以及一份各路线的对照表。</p>
         </li>
-        <li class="stage doing">
-          <div class="stage-top"><span class="stage-no">4</span><span class="chip chip-doing">进行中</span></div>
+        <li class="stage done">
+          <div class="stage-top"><span class="stage-no">4</span><span class="chip chip-done">已完成</span></div>
           <h3>接入协作仓库</h3>
           <p class="q">服务器上的实验怎么交给可复现的流程？</p>
           <ul>
-            <li><strong>当前：盘点。</strong>核对本地目录与项目现状是否一致，只读，不跑实验。</li>
-            <li>之后由用户决定下一张卡：补召回，或把方法稿定稿。</li>
+            <li>P0-01 盘点（2026-12-17 审阅通过）：本地目录、脚本、检查点、数据条数、五个环境与项目现状一致。</li>
+            <li>唯一不一致是 CAPO 的结果标签，项目现状已修正。四张卡盘点时都被其他使用者占用。</li>
           </ul>
-          <p class="out">产出：盘点报告、更新后的项目现状。</p>
+          <p class="out">产出：盘点报告、更新后的项目现状、可对外部模型 API 使用的工具脚本。</p>
+        </li>
+        <li class="stage doing">
+          <div class="stage-top"><span class="stage-no">5</span><span class="chip chip-doing">进行中</span></div>
+          <h3>项目评审</h3>
+          <p class="q">方法本身有多有效，训练链路哪里在漏？</p>
+          <ul>
+            <li><strong>方法有效性：</strong>用外部模型的 API 加同一套工具，在 NaCGEC 和 CSCD 上验证"工具调用加本地执行器"。</li>
+            <li><strong>训练链路评判：</strong>逐环检查 SFT 与 RL，找能提分的训练做法，2026-12-23 之前建卡。</li>
+          </ul>
+          <p class="out">产出：外部模型对照、训练链路的候选改进清单。</p>
         </li>
         <li class="stage later">
-          <div class="stage-top"><span class="stage-no">5</span><span class="chip chip-later">未开始</span></div>
+          <div class="stage-top"><span class="stage-no">6</span><span class="chip chip-later">未开始</span></div>
           <h3>两条线同时保住</h3>
           <p class="q">NaCGEC 的 F0.5 和 CSCD 的句级 F1 能不能同时过线？</p>
           <ul>
@@ -106,7 +116,7 @@
           <p class="out">产出：一个同时过线的检查点，或者一份为什么做不到的分析。</p>
         </li>
         <li class="stage later">
-          <div class="stage-top"><span class="stage-no">6</span><span class="chip chip-later">未开始</span></div>
+          <div class="stage-top"><span class="stage-no">7</span><span class="chip chip-later">未开始</span></div>
           <h3>成稿</h3>
           <p class="q">方法、对照、消融怎么讲清楚？</p>
           <ul>
@@ -200,12 +210,12 @@
     <section id="decisions" class="section">
       <div class="section-head">
         <h2>待决定</h2>
-        <span class="note">更新于 2026-12-16</span>
+        <span class="note">更新于 2026-12-17</span>
       </div>
       <ol class="decisions">
-        <li><strong>下一张卡做什么。</strong>补召回，还是先把方法稿定稿。召回停在 39 左右，SFT 的 42.84 是单次采样最高。</li>
+        <li><strong>方法有效性。</strong>外部模型用同一套工具能做到多少。这是范式是否有效的对照，先跑 500 句子集，再跑全量。</li>
+        <li><strong>训练链路先改哪里。</strong>2026-12-23 之前从多个角度试训练做法，目标是同时抬高 NaCGEC F0.5 和 CSCD F1。训练卡要等空闲卡。</li>
         <li><strong>两条线能不能同时保住。</strong>这是方法稿里仍是"待验证"的那条假设，需要一个同时过线的检查点，或者一份为什么做不到的分析。</li>
-        <li><strong>E4 的方向要不要继续。</strong>它拿到所有 CAPO 里最高的召回 39.21，代价是 CSCD 只有 64.183。</li>
       </ol>
       <h3 class="sub">已经确定的事项</h3>
       <ul class="plain">
@@ -249,7 +259,7 @@
   </main>
 
   <footer class="footer">
-    <p>本页是状态快照，更新于 2026-12-16。协议、报告和讨论都在协作仓库里。</p>
+    <p>本页是状态快照，更新于 2026-12-17。协议、报告和讨论都在协作仓库里。</p>
   </footer>
 </body>
 </html>
